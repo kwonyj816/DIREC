@@ -6,6 +6,23 @@ Training has two stages: pre-training on target-only users (`main_pre.py`), then
 
 ---
 
+# 🗂️ Project Structure
+
+| File | Description |
+|---|---|
+| `preprocessing.py` | Builds rating matrices and review embeddings |
+| `split_user.py` | Splits users into train / val / test |
+| `main_pre.py` | Entry point for pre-training |
+| `main.py` | Entry point for fine-tuning |
+| `ddpm_conditional_remove_target_pre.py` | Diffusion model and training loop for pre-training |
+| `ddpm_conditional_remove_target.py` | Diffusion model and training loop for fine-tuning |
+| `utils_remove_target_source_history_pre.py` | Data loading for pre-training |
+| `utils_remove_target_source_history.py` | Data loading for fine-tuning |
+| `modules.py` | Attention, denoiser, and rating predictor modules |
+| `parse_args.py` | Command-line options |
+
+---
+
 # 📦 Dataset Preparation
 
 This project uses the **Amazon Review Dataset (5-core)**.
