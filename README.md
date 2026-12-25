@@ -110,3 +110,4 @@ numpy==1.26.4
 scipy==1.13.1
 sentence-transformers==4.1.0
 torch==2.7.0
+```
