@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Downloaded data and generated embeddings
+dataset/
+
+# Training checkpoints
+models/
