@@ -1,3 +1,4 @@
+"""Convert Amazon reviews into rating matrices and review embeddings."""
 import os
 import json
 import gzip
@@ -11,6 +12,7 @@ from fastprogress import progress_bar
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
 def load_and_filter_reviews(file_path):
+    """Load reviews, keeping only the needed fields, and collect reviewer IDs."""
     filtered_reviews, reviewer_ids = [], set()
     open_fn = gzip.open if file_path.endswith('.gz') else open
 
@@ -30,6 +32,7 @@ def load_and_filter_reviews(file_path):
 
 
 def load_and_filter_reviews_20_core(file_path, min_reviews=20):
+    """Load reviews from users who wrote at least min_reviews reviews."""
 
     all_reviews = []
     open_fn = gzip.open if file_path.endswith('.gz') else open
@@ -59,6 +62,7 @@ def load_and_filter_reviews_20_core(file_path, min_reviews=20):
 
 
 def map_users_and_items(source_reviews, target_reviews, target_non_common, common_ids):
+    """Assign integer user and item indices; unseen target items get -1."""
     id_mapping = {rid: idx for idx, rid in enumerate(sorted(common_ids))}
     for r in source_reviews:
         r['mappedUserID'] = id_mapping[r['reviewerID']]
@@ -83,6 +87,7 @@ def map_users_and_items(source_reviews, target_reviews, target_non_common, commo
 
 
 def build_rating_matrix(reviews):
+    """Build a sparse user x item rating matrix."""
     user_ids, item_ids, ratings = [], [], []
     for entry in reviews:
         user_ids.append(entry['mappedUserID'])
@@ -96,6 +101,7 @@ def build_rating_matrix(reviews):
 
 
 def build_item_text_dict(reviews):
+    """Group review texts by mapped item ID."""
     item_reviews = defaultdict(list)
     for entry in reviews:
         item_reviews[entry['mappedItemID']].append(entry['reviewText'])
@@ -103,6 +109,7 @@ def build_item_text_dict(reviews):
 
 
 def mean_pool_embeddings(model, review_dict):
+    """Average the review embeddings of each item."""
     res_embeddings = []
     pbar = progress_bar(sorted(review_dict.keys()))
     for item_id in pbar:
@@ -118,6 +125,7 @@ def mean_pool_embeddings(model, review_dict):
 
 
 def build_review_embedding_dict(model, reviews):
+    """Map each (user, item) pair to its review embedding."""
     review_dict = {(r['mappedUserID'], r['mappedItemID']): r['reviewText'] for r in reviews}
     embedding_dict = {}
     pbar = progress_bar(review_dict.items())
@@ -128,6 +136,7 @@ def build_review_embedding_dict(model, reviews):
 
 
 def embed_target_non_common_reviews_ratings(model, target_non_common, common_ids, target_common_asins):
+    """Embed target-only user reviews and return embeddings, ratings, and item IDs."""
     target_non_common_reviews = [
         r for r in target_non_common 
         if r["reviewerID"] not in common_ids 
@@ -156,6 +165,7 @@ def embed_target_non_common_reviews_ratings(model, target_non_common, common_ids
 
 
 def main():
+    """Preprocess the selected scenario and save the results under ./dataset/."""
     scenario = "book_to_movie"  # choose: "movie_to_music", "book_to_movie", "book_to_music"
 
     scenario_map = {
