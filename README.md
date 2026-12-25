@@ -137,6 +137,26 @@ python3 main.py \
 
 ---
 
+# 🎛️ Main Options
+
+| Option | Default | Description |
+|---|---|---|
+| `--dataset` | `movie_to_music` | `movie_to_music`, `book_to_movie`, or `book_to_music` |
+| `--run_name` | `direc` | Fine-tuning checkpoint folder under `models/` |
+| `--cold_start_ratio` | `0.2` | Ratio of cold-start (test) users: `0.2`, `0.5`, or `0.8` |
+| `--lamda` | `0.7` | Weight of the diffusion loss |
+| `--noise_steps` | `1500` | Number of diffusion steps |
+| `--history_len` | `20` | Maximum source-domain history length per user |
+| `--batch_size` | `512` | Batch size |
+| `--lr` | `5e-3` | Learning rate |
+| `--epochs` | `100` | Maximum number of epochs |
+| `--early_stop` | `10` | Early stopping patience |
+| `--seed` | `2026` | Random seed |
+
+See `parse_args.py` for the full list.
+
+---
+
 # 📋 Dependencies
 
 The experiments were conducted using the following package versions:
