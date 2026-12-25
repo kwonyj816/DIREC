@@ -1,6 +1,8 @@
+"""Command-line options shared by main.py and main_pre.py."""
 import argparse
 
 def parse_args():
+    """Parse command-line options, print them, and return the namespace."""
     parser = argparse.ArgumentParser(description='Process hyper-parameters')
 
     parser.add_argument('--sweep', type=bool, default=False, help='choose whether to sweep or not')
