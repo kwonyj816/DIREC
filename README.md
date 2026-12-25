@@ -23,6 +23,18 @@ Training has two stages: pre-training on target-only users (`main_pre.py`), then
 
 ---
 
+# 🛠️ Installation
+
+```bash
+git clone https://github.com/kwonyj816/DIREC.git
+cd DIREC
+pip install -r requirements.txt
+```
+
+Training requires a CUDA-capable GPU.
+
+---
+
 # 📦 Dataset Preparation
 
 This project uses the **Amazon Review Dataset (5-core)**.
