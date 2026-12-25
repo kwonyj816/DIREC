@@ -1,3 +1,11 @@
+# DIREC
+
+PyTorch implementation of DIREC, a diffusion-based cross-domain recommendation model. It denoises review embeddings conditioned on a user's source-domain history and predicts target-domain ratings from the result.
+
+Training has two stages: pre-training on target-only users (`main_pre.py`), then fine-tuning on overlapping users (`main.py`).
+
+---
+
 # 📦 Dataset Preparation
 
 This project uses the **Amazon Review Dataset (5-core)**.
