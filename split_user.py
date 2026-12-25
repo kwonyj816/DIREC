@@ -1,3 +1,4 @@
+"""Split overlapping users into train/val/test sets for each cold-start ratio."""
 import scipy.sparse as sp
 import os
 import numpy as np
@@ -5,6 +6,7 @@ import argparse
 import pickle
 
 def parse_args():
+    """Parse the dataset scenario and the shuffle seed."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=str, default="movie_to_music")
     parser.add_argument("--seed", type=int, default=2026)
@@ -12,7 +14,7 @@ def parse_args():
 
 
 def main():
-    # Split users into train/val/test and save indices.
+    """Split users into train/val/test and save indices."""
     args = parse_args()
     data_path = os.path.join("./dataset", args.dataset)
 
