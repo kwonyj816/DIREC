@@ -1,3 +1,4 @@
+"""Unconditional diffusion model for pre-training on target-only users."""
 import os
 import logging
 import random
@@ -13,8 +14,9 @@ from modules import MLP_conditional, RatingPredictor
 logging.basicConfig(format="%(asctime)s - %(levelname)s: %(message)s", level=logging.INFO, datefmt="%I:%M:%S")
 
 class Diffusion:
+    """Pre-train the denoiser and rating predictor without a condition."""
     def __init__(self, noise_steps=1000, ddim_steps=100, beta_start=1e-4, beta_end=0.02, lamda=0.9, device="cuda"):
-        # Initialize diffusion schedule and hyperparameters.
+        """Initialize diffusion schedule and hyperparameters."""
         self.noise_steps = noise_steps
         self.beta_start = beta_start
         self.beta_end = beta_end
@@ -28,12 +30,12 @@ class Diffusion:
         self.lamda = lamda
 
     def prepare_noise_schedule(self):
-        # Build linear beta schedule for diffusion steps.
+        """Build linear beta schedule for diffusion steps."""
         return torch.linspace(self.beta_start, self.beta_end, self.noise_steps)
 
 
     def noise_embeddings(self, x, t):
-        # Add noise to embeddings at timestep t and return noisy x and epsilon.
+        """Add noise to embeddings at timestep t and return noisy x and epsilon."""
         alpha_hat_t = self.alpha_hat[t]
         sqrt_alpha_hat = torch.sqrt(alpha_hat_t).unsqueeze(1)
         sqrt_one_minus_alpha_hat = torch.sqrt(1 - alpha_hat_t).unsqueeze(1)
@@ -42,13 +44,13 @@ class Diffusion:
 
     
     def sample_timesteps(self, n):
-        # Sample random diffusion timesteps for a batch.
+        """Sample random diffusion timesteps for a batch."""
         return torch.randint(low=1, high=self.noise_steps, size=(n,))
     
 
     @torch.inference_mode()
     def sample(self, n):
-        # DDIM sampling without condition.
+        """DDIM sampling without condition."""
 
         self.model.eval()
         self.rating_predictor.eval()
@@ -85,7 +87,7 @@ class Diffusion:
             return x
 
     def train_step(self, loss):
-        # Run one optimizer step with mixed precision scaling.
+        """Run one optimizer step with mixed precision scaling."""
         self.optimizer.zero_grad()
         self.scaler.scale(loss).backward()
         self.scaler.step(self.optimizer)
@@ -93,7 +95,7 @@ class Diffusion:
         self.scheduler.step()
 
     def one_epoch(self, epoch, train=True):
-        # Run one training epoch over the dataloader.
+        """Run one training epoch over the dataloader."""
         avg_loss = 0.
         diffusion_loss_sum = 0.
         rec_loss_sum = 0.
@@ -155,7 +157,7 @@ class Diffusion:
 
     @torch.inference_mode()
     def test(self, val = False):
-        # Evaluate MAE/RMSE on validation split.
+        """Evaluate MAE/RMSE on validation split."""
         total_mae  = 0.0
         total_rmse = 0.0
         total_users = 0
@@ -190,7 +192,7 @@ class Diffusion:
         return avg_mae, avg_rmse
 
     def save_model(self, run_name, epoch=-1):
-        # Save model, optimizer, and RNG states to checkpoint.
+        """Save model, optimizer, and RNG states to checkpoint."""
         save_dir = os.path.join("models", run_name)
         os.makedirs(save_dir, exist_ok=True)
 
@@ -211,7 +213,7 @@ class Diffusion:
 
 
     def load_model(self, model_cpkt_path, model_ckpt=None):
-        # Restore model, optimizer, and RNG states from checkpoint.
+        """Restore model, optimizer, and RNG states from checkpoint."""
         if model_ckpt is None:
             model_ckpt = "ckpt.pt"
         checkpoint = torch.load(os.path.join(model_cpkt_path, model_ckpt), map_location=self.device, weights_only=False)
@@ -235,7 +237,7 @@ class Diffusion:
 
 
     def prepare(self, args):
-        # Build dataloaders and initialize model/optimizer for pretraining.
+        """Build dataloaders and initialize model/optimizer for pretraining."""
         self.pretrain_run_name = f"pretraining_{args.dataset}"
         mk_folders(self.pretrain_run_name)
         self.train_dataloader, self.val_dataloader, n_user, n_item = get_data(args)
@@ -252,7 +254,7 @@ class Diffusion:
         self.scaler = torch.amp.GradScaler()
 
     def fit(self, args):
-        # Train with early stopping and save best checkpoint.
+        """Train with early stopping and save best checkpoint."""
         best_val_score = float('inf')
         patience_counter = 0
         early_stopping_patience = args.early_stop
