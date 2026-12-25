@@ -1,3 +1,4 @@
+"""Entry point for fine-tuning DIREC on overlapping users."""
 import os
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 from parse_args import parse_args
@@ -6,7 +7,7 @@ from ddpm_conditional_remove_target import Diffusion
 
 
 def main():
-    # Parse args, seed RNGs, and run training loop.
+    """Parse args, seed RNGs, and run training loop."""
     
     args = parse_args()
     set_seed(args.seed, reproducible=True)
