@@ -1,3 +1,4 @@
+"""Neural network modules used by the DIREC diffusion model."""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -8,8 +9,9 @@ def one_param(m):
 
 
 class TargetAwareAttention(nn.Module):
+    """Attend over source-domain reviews using the target item as the query."""
     def __init__(self, emb_dim: int, num_heads: int):
-        # Multi-head attention
+        """Multi-head attention"""
         super(TargetAwareAttention, self).__init__()
         self.num_heads = num_heads
         self.emb_dim = emb_dim
@@ -31,7 +33,7 @@ class TargetAwareAttention(nn.Module):
                 source_item_embeddings: list[torch.Tensor], # list of (Num_item_i, emb_dim)
                 source_reviews: list[torch.Tensor]          # list of (Num_item_i, emb_dim)
             ) -> torch.Tensor:
-        # Compute target-aware preference and attention weights.
+        """Compute target-aware preference and attention weights."""
         batch_size = target_item_embedding.size(0)
         emb_dim = target_item_embedding.size(1)
 
@@ -76,8 +78,9 @@ class TargetAwareAttention(nn.Module):
 
 
 class RatingPredictor(nn.Module):
+    """Predict a rating from a review embedding plus a learned item bias."""
     def __init__(self, emb_dim, n_user, n_item, dropout=0.1):
-        # MLP rating head with item bias.
+        """MLP rating head with item bias."""
         super(RatingPredictor, self).__init__()
         hidden_dims = [emb_dim, emb_dim // 4, emb_dim // 16]
         
@@ -106,8 +109,9 @@ class RatingPredictor(nn.Module):
 
 
 class TimeCondMLP(nn.Module):
+    """MLP block that fuses an embedding with its condition embedding."""
     def __init__(self, emb_dim: int):
-        # MLP that mixes embedding with condition.
+        """MLP that mixes embedding with condition."""
         super().__init__()
         self.double_nn = nn.Sequential(
             nn.LayerNorm(emb_dim * 2),
@@ -129,6 +133,7 @@ class TimeCondMLP(nn.Module):
 
 
 class MLP_conditional(nn.Module):
+    """Denoiser that predicts the clean review embedding from a noisy one."""
     def __init__(
         self,
         emb_dim: int,
