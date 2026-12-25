@@ -1,3 +1,4 @@
+"""Data loading and metric helpers for pre-training."""
 from ast import arg
 import pickle
 import os, random
@@ -11,14 +12,14 @@ from collections import defaultdict
 
 
 def mk_folders(run_name):
-    # Create model output directories.
+    """Create model output directories."""
     os.makedirs("models", exist_ok=True)
     os.makedirs(os.path.join("models", run_name), exist_ok=True)
 
 
 
 def set_seed(s, reproducible=False):
-    # Seed Python/NumPy/PyTorch RNGs for reproducibility.
+    """Seed Python/NumPy/PyTorch RNGs for reproducibility."""
     try: torch.manual_seed(s)
     except NameError: pass
     try: torch.cuda.manual_seed_all(s)
@@ -49,15 +50,13 @@ def collate_fn(batch):
 
 class EmbeddingDataset(Dataset):
     """
-    Dataset for cross-domain recommendation using precomputed embeddings.
+    Dataset of reviews written by non-overlapping target-domain users.
 
     Args:
-        source_emb_dict (dict): mapping (user_id, item_id) -> np.ndarray
-        target_emb_dict (dict): mapping (user_id, item_id) -> np.ndarray
-        source_item_emb (np.ndarray): shape (n_source_items, emb_dim)
-        target_item_emb (np.ndarray): shape (n_target_items, emb_dim)
         target_rating_mat (scipy.sparse.csr_matrix): user x item ratings
-        pairs (list[(user, item) pairs])
+        nonoverlap_target_user_review (torch.Tensor): shape (n_reviews, emb_dim)
+        nonoverlap_target_user_ratings (torch.Tensor): shape (n_reviews,)
+        nonoverlap_target_user_review_item_ids (torch.Tensor): shape (n_reviews,)
     """
     def __init__(self,
                  args,
@@ -65,7 +64,7 @@ class EmbeddingDataset(Dataset):
                  nonoverlap_target_user_review,
                  nonoverlap_target_user_ratings,
                  nonoverlap_target_user_review_item_ids):
-        # Initialize dataset for non-overlapping target domain user samples.
+        """Initialize dataset for non-overlapping target domain user samples."""
         
         # rating_mat: keep it in CSR for lookup
         self.rating_mat = target_rating_mat.tocsr()
@@ -78,11 +77,11 @@ class EmbeddingDataset(Dataset):
 
         
     def __len__(self):
-        # Return number of non-overlapping users.
+        """Return number of non-overlapping users."""
         return self.n_nonoverlap_user
 
     def __getitem__(self, idx):
-        # Return one non-overlapping user review, rating, and item id sample.
+        """Return one non-overlapping user review, rating, and item id sample."""
 
         nonoverlap_target_user_review = self.nonoverlap_target_user_review[idx]
         nonoverlap_target_user_rating = self.nonoverlap_target_user_ratings[idx]
@@ -96,7 +95,7 @@ class EmbeddingDataset(Dataset):
 
 
 def get_data(args):
-    # Load non-overlap user review, rating, and item id embeddings and build train/val dataloaders.
+    """Load non-overlap user review, rating, and item id embeddings and build train/val dataloaders."""
     data_path = os.path.join(args.data_path, args.dataset)
     valid_ratio = args.valid_ratio
     
@@ -133,7 +132,7 @@ def get_data(args):
 
 
 def compute_rec(predicted_rating, target_rating):
-    # Compute summed MAE and MSE for a batch.
+    """Compute summed MAE and MSE for a batch."""
     sum_abs_err = F.l1_loss(predicted_rating, target_rating, reduction='sum')
     sum_sqr_err = F.mse_loss(predicted_rating, target_rating, reduction='sum')
     return sum_abs_err.item(), sum_sqr_err.item()
