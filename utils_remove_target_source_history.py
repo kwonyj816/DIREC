@@ -1,3 +1,4 @@
+"""Data loading and metric helpers for fine-tuning."""
 import os, random
 
 import torch
@@ -10,13 +11,13 @@ import pickle
 
 
 def mk_folders(run_name):
-    # Create model output directories.
+    """Create model output directories."""
     os.makedirs("models", exist_ok=True)
     os.makedirs(os.path.join("models", run_name), exist_ok=True)
 
 
 def set_seed(s, reproducible=False):
-    # Seed Python/NumPy/PyTorch RNGs for reproducibility.
+    """Seed Python/NumPy/PyTorch RNGs for reproducibility."""
     try: torch.manual_seed(s)
     except NameError: pass
     try: torch.cuda.manual_seed_all(s)
@@ -31,7 +32,7 @@ def set_seed(s, reproducible=False):
 
 
 def collate_fn(batch):
-    # Merge a list of samples into a single batch dict.
+    """Merge a list of samples into a single batch dict."""
     batched = {}
 
     # 1) user–item pairs as a list of tuples
@@ -71,7 +72,7 @@ class EmbeddingDataset(Dataset):
                  target_item_emb,
                  target_rating_mat: sp.csr_matrix,
                  pairs):
-        # Initialize dataset with embedding dicts, items, and (user,item) pairs.
+        """Initialize dataset with embedding dicts, items, and (user,item) pairs."""
         
         self.source_emb_dict = source_emb_dict
         self.target_emb_dict = target_emb_dict
@@ -98,11 +99,11 @@ class EmbeddingDataset(Dataset):
 
         
     def __len__(self):
-        # Return number of user-item pairs.
+        """Return number of user-item pairs."""
         return len(self.pairs)
 
     def __getitem__(self, idx):
-        # Build one training sample from embeddings and user history.
+        """Build one training sample from embeddings and user history."""
         user_id, item_id = self.pairs[idx]
 
         target_review_np = self.target_emb_dict[(user_id, item_id)]
@@ -139,7 +140,7 @@ class EmbeddingDataset(Dataset):
 
 
 def get_data(args):
-    # Load embeddings, split users, and build dataloaders.
+    """Load embeddings, split users, and build dataloaders."""
     data_path = os.path.join(args.data_path, args.dataset)
     test_ratio = args.cold_start_ratio
     valid_ratio = args.valid_ratio
@@ -216,7 +217,7 @@ def get_data(args):
 
 
 def compute_rec(predicted_rating, target_rating):
-    # Compute summed MAE and MSE for a batch.
+    """Compute summed MAE and MSE for a batch."""
     sum_abs_err = F.l1_loss(predicted_rating, target_rating, reduction='sum')
     sum_sqr_err = F.mse_loss(predicted_rating, target_rating, reduction='sum')
     return sum_abs_err.item(), sum_sqr_err.item()
